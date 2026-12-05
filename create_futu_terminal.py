@@ -7,6 +7,8 @@ import json
 import math
 import time
 
+from macd_gap_scan import render_macd_gaps
+
 EXCLUDED_LEADER_TICKERS = frozenset({
     "SQQQ", "SOXS", "VIXY", "TLT", "GLD", "XAUUSD", "BTC-USD", "SHY", "IEF", "HYG", "UUP"
 })
@@ -392,7 +394,7 @@ def resolve_long_tp_sl_ordering_guard(
     }
 
 
-def build_futu_terminal_html(stocks_data, macro_data, weather_info, update_time_str="", has_realtime=False, target_watchlist=None, terminal_notifications=None, session_code="REGULAR", session_name="常规盘中", sync_side_effects=False, sync_dir=None, daily_sr_anchors=None, apac_doc=None, apac_ml_doc=None, apac_intraday_doc=None, rebuild_predict_html=True, live_quotes_url=None):
+def build_futu_terminal_html(stocks_data, macro_data, weather_info, update_time_str="", has_realtime=False, target_watchlist=None, terminal_notifications=None, session_code="REGULAR", session_name="常规盘中", sync_side_effects=False, sync_dir=None, daily_sr_anchors=None, apac_doc=None, apac_ml_doc=None, apac_intraday_doc=None, rebuild_predict_html=True, live_quotes_url=None, macd_gaps=None):
     is_overnight = (session_code in ("OVERNIGHT", "OVERNIGHT_23X5"))
     if session_code == "MAINTENANCE_PAUSE":
         session_badge_html = '<span class="tool-link" style="color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.14); padding: 4px 7px; font-weight: 700;">🛠️ 维护休市</span>'
@@ -4006,6 +4008,7 @@ def build_futu_terminal_html(stocks_data, macro_data, weather_info, update_time_
         <!-- 左栏：小白化自选列表 -->
         <aside class="sidebar-left" id="sidebarLeft">
             <div class="wl-filter-header">
+                __PY_TPL_MACD_GAPS__
                 <!-- 4 个核心高频小白筛选胶囊 -->
                 <div class="wl-primary-filters" id="wlPrimaryFilters">
                     <button type="button" class="wl-pill-btn active" data-filter="all" onclick="setWatchlistFilter('all')">全部 (__PY_TPL_TOTAL_COUNT__)</button>
@@ -9697,6 +9700,7 @@ def build_futu_terminal_html(stocks_data, macro_data, weather_info, update_time_
 </html>
 """
     replacements = {
+        "__PY_TPL_MACD_GAPS__": render_macd_gaps(macd_gaps),
         "__PY_TPL_TOTAL_COUNT__": str(len(stocks_data) + len(macro_data)),
         "__PY_TPL_STOCKS_COUNT__": str(len(stocks_data)),
         "__PY_TPL_MACRO_COUNT__": str(len(macro_data)),

@@ -49,6 +49,7 @@ import math
 from typing import Any, Optional, Union, Dict, Tuple
 
 from create_futu_terminal import build_futu_terminal_html, resolve_long_tp_sl_ordering_guard
+from macd_gap_scan import scan_macd_gaps
 
 # 终端编码与实时行缓冲适配 (Windows CMD / PowerShell)
 if sys.platform == "win32":
@@ -10009,7 +10010,8 @@ def run_radar_cycle(is_first_run=False, round_idx=1):
         is_first_run=is_first_run,
         is_once=("--once" in sys.argv),
     )
-    futu_html = _build_fn(stocks_sorted, macro_data, weather_info, update_time_str=now_str, has_realtime=has_realtime, target_watchlist=target_watchlist, terminal_notifications=terminal_notifications, session_code=session_code, session_name=session_name, sync_side_effects=True, daily_sr_anchors=_sr_anchors_map, apac_doc=_apac_doc, apac_ml_doc=_apac_ml_doc, apac_intraday_doc=_apac_ip_doc, rebuild_predict_html=_should_rebuild_predict)
+    macd_gaps = scan_macd_gaps(all_tickers, fetch_all_market_data)
+    futu_html = _build_fn(stocks_sorted, macro_data, weather_info, update_time_str=now_str, has_realtime=has_realtime, target_watchlist=target_watchlist, terminal_notifications=terminal_notifications, session_code=session_code, session_name=session_name, sync_side_effects=True, daily_sr_anchors=_sr_anchors_map, apac_doc=_apac_doc, apac_ml_doc=_apac_ml_doc, apac_intraday_doc=_apac_ip_doc, rebuild_predict_html=_should_rebuild_predict, macd_gaps=macd_gaps)
     with open(FUTU_HTML_FILE, "w", encoding="utf-8") as f:
         f.write(futu_html)
     index_html_path = os.path.join(SCRATCH_DIR, "index.html")
